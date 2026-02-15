@@ -1,0 +1,86 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Profile Model - Static profile data
+model Profile {
+  id             String   @id @default(cuid())
+  name           String
+  email          String
+  bio            String?  @db.Text
+  avatar         String?
+  githubUsername String?
+  mediumUsername String?
+  linkedinUrl    String?
+  twitterHandle  String?
+  resumeUrl      String?
+  skills         String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("profile")
+}
+
+// Blog Post Model
+model BlogPost {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String
+  content     String    @db.Text
+  coverImage  String?
+  published   Boolean   @default(false)
+  publishedAt DateTime?
+  readTime    Int?
+  views       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  tags  Tag[]
+  media Media[]
+
+  @@index([slug])
+  @@index([published])
+  @@index([publishedAt])
+  @@map("blog_posts")
+}
+
+// Tag Model
+model Tag {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique
+
+  blogPosts BlogPost[]
+
+  @@map("tags")
+}
+
+// Media Model
+model Media {
+  id         String    @id @default(cuid())
+  type       MediaType
+  url        String
+  blobKey    String
+  size       Int
+  mimeType   String
+  uploadedAt DateTime  @default(now())
+
+  blogPostId String?
+  blogPost   BlogPost? @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+
+  @@map("media")
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
